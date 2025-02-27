@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, use } from 'react';
 import Sample from '../Components/Navbar';
 import { Splitter } from 'antd';
 import Navbar from '../Components/Navbar';
@@ -6,22 +6,65 @@ import { PiHash } from "react-icons/pi";
 import { BiDotsHorizontalRounded } from "react-icons/bi";
 import ModifyProject from '../NavBarComponents/ModifyProject';
 
-const HomePage = ({projects, api, refreshProjects}) => {
+import MyProjects from '../Components/MyProjects';
+import SelectedProjectDetails from '../Components/SelectedProjectDetails';
+import AddProject from '../NavBarComponents/AddProject';
+
+import { RxDotFilled } from "react-icons/rx";
+
+import { Modal } from 'antd';
+import { Select } from 'antd';
+import { CiBoxList } from "react-icons/ci";
+import { CiViewBoard } from "react-icons/ci";
+import { IoCalendarOutline } from "react-icons/io5";
+
+
+
+const HomePage = ({projects, api, refreshProjects, allTasks}) => {
 
   const [myProjects, setMyProjects] = useState([]);
   const [myFav, setMyFav] = useState([]);
   const [loading, setLoading] = useState(true);
   const [toggleOn, setToggleOn] = useState(true);
   const [displayModify, setDisplayModify] = useState(false);
+  const [addProject, setAddProject] = useState(false);
+  // const [openAddProjectModel, setOpenAddProjectModel] = useState()
   const [curProject, setCurProject] = useState({});
   const [coordinates, setCoordinates] = useState({});
 
   const [event, setEvent] = useState(-1);
 
+
+  // For Projects page 
+  const [showProjects, setShowProjects] = useState(false);
+  const [selectedProject, setSelectedProject] = useState('6MQ9CmX4F7pqWC7W');
+  // 6MQ9CmX4F7pqWC7W
+
+
+  // For adding a Project
+  const [name, setName] = useState('');
+  const [selectedColor, setSelectedColor] = useState('charcoal');
+  const [addIsFav, setAddIsFav] = useState(false);
+  const [workspace, setWorkspace] = useState('myPro');
+  const [newProjectData, setNewProjectData] = useState({
+    'name' : '',
+    'color': '',
+    'viewStyle': 'list',
+    'isFavorite': false
+  });
+
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const [clickedEdit, setClickedEdit] = useState(false);
+
+
+
   useEffect(() => {
     const handleOutsideClick = (e) => {
       if (!e.target.closest(".cont")) {
         setDisplayModify(false);
+        setAddProject(false);
       }
     };
   
@@ -33,6 +76,7 @@ const HomePage = ({projects, api, refreshProjects}) => {
   function handleClick(e, isFavorite){
     if(e.target.parentElement.id !== ''){
       
+      e.stopPropagation();
       setCurProject(
         {
           'id': e.target.parentElement.id,
@@ -47,38 +91,7 @@ const HomePage = ({projects, api, refreshProjects}) => {
     }
   }
 
-  useEffect(() => {
 
-    async function check() {
-
-      setLoading(true);
-
-      let id = curProject.id;
-
-      if(id){
-
-        if(event == 1){
-          let res = await api.updateProject(id, { is_favorite: "false" })
-          console.log(res);
-        }
-        else if(event == 2){
-          let res = await api.updateProject(id, { is_favorite: "true" }) 
-          console.log(res);
-        }
-        else if(event == 3){
-          await api.deleteProject(id)
-        }
-        
-        refreshProjects();
-      }
-    }
-
-    if(event != -1){
-      check();
-      setEvent(-1);
-    }
-  
-  }, [event]);
 
 
   useEffect(() => {
@@ -86,9 +99,11 @@ const HomePage = ({projects, api, refreshProjects}) => {
     let pro = projects.reduce((acc, ob) => {
       let item = {
         key: ob.id,
-        label: <span>{ob.name}</span>,
-        icon: <PiHash/>,
-        extra: <span className='text-[20px]' id={ob.id} onClick={(e) => handleClick(e, ob.isFavorite)}>{ob.name == 'Inbox' ? 0 : <BiDotsHorizontalRounded/>}</span>
+        label: <div className='flex'>{ob.name}
+        {/* <BiDotsHorizontalRounded/> */}
+        </div>,
+        icon: <PiHash style={{color: ob.color}}/>,
+        extra: <span className='text-[20px]' id={ob.id} onClick={(e) => handleClick(e, ob.isFavorite)}>{ob.name == 'Inbox' ? 0 : <BiDotsHorizontalRounded/>}</span>,
       }
 
 
@@ -117,7 +132,133 @@ const HomePage = ({projects, api, refreshProjects}) => {
 
   function setDisplayModify1(){
     setDisplayModify(false);
+    // setIsModalOpen(true);
+    
   }
+
+
+  
+  
+      const showModal = (e) => {
+          e.stopPropagation();
+          setIsModalOpen(true);
+          
+      };
+      const handleOk = () => {
+          setIsModalOpen(false);
+          console.log('Submitted, Changing data', clickedEdit);
+          if(!clickedEdit){
+            setEvent(4);
+          }
+          else setEvent(5);
+
+          setTimeout(() => {
+            check();
+          }, 0 );
+
+      };
+      const handleCancel = () => {
+          setIsModalOpen(false);
+      };
+
+      const isFormValid = name.trim() !== '';
+
+      const handleSubmit = () => {
+        if (isFormValid) {
+          handleOk(); 
+        }
+      };
+
+      
+
+    const colorOptions = [
+        { label: 'Charcoal', value: 'charcoal', icon: 'text-gray-300' },
+        { label: 'Blue', value: 'blue', icon: 'text-blue-500' },
+        { label: 'Red', value: 'red', icon: 'text-red-500' },
+        { label: 'Black', value: 'black', icon: 'text-black' },
+        { label: 'Orange', value: 'orange', icon: 'text-orange-500' },
+        { label: 'Purple', value: 'purple', icon: 'text-purple-500' },
+    ];
+
+
+
+    async function check() {
+        
+
+      console.log('Inside the useEffect', event);
+      setLoading(true);
+
+      let id = curProject.id;
+
+      if(id){
+
+        if(event == 1){
+          let res = await api.updateProject(id, { is_favorite: "false" })
+          console.log(res);
+        }
+        else if(event == 2){
+          let res = await api.updateProject(id, { is_favorite: "true" }) 
+          console.log(res);
+        }
+        else if(event == 3){
+          await api.deleteProject(id)
+        }
+
+        else if(event == 5 && isFormValid){
+
+          try {
+
+            console.log('Here we are, to edit the task', id, name, addIsFav, selectedColor);
+            let res = await api.updateProject(id, { name: name, is_favorite: addIsFav ? "true" : "false",
+              color: selectedColor });
+            console.log(res);
+            
+          } catch (error) {
+            
+            console.error(error)
+          }
+          
+        }
+
+        
+        
+        refreshProjects();
+
+      }
+
+      else if(event == 4){
+        console.log('Adding new Project', selectedColor, name, addIsFav);
+
+        try {
+
+          let res = await api.addProject({ name: name
+            , is_favorite: addIsFav ? "true" : "false",
+             color: selectedColor
+            });
+          console.log(res);
+
+        } catch (error) {
+          console.error(error);
+        }
+
+        setName('');
+        
+
+        refreshProjects();
+      }
+    }
+
+
+    useEffect(() => {
+
+      
+  
+      if(event != -1){
+        check();
+        setEvent(-1);
+      }
+    
+    }, [event]);
 
 
   return (
@@ -130,17 +271,112 @@ const HomePage = ({projects, api, refreshProjects}) => {
         >
         {toggleOn && <Splitter.Panel min='15%' max='35%' defaultSize='30%' style={{backgroundColor:'#fcfaf8'}}>
 
-            <Navbar handleToggle={handleToggle} toggleOn={toggleOn} myProjects={myProjects} myFav={myFav}/> 
+            <Navbar handleToggle={handleToggle} toggleOn={toggleOn} myProjects={myProjects} myFav={myFav} setShowProjects={setShowProjects} setSelectedProject={setSelectedProject} setAddProject={setAddProject} setCoordinates={setCoordinates}/> 
 
               {displayModify && 
                 <div style={{transform : `translate(${coordinates.x+ 50}px, ${coordinates.y - 100}px)`}}
                 className='fixed top-0 left-0 bg-white'>
-                  <ModifyProject isFav={curProject.isFavorite} setDisplayModify1={setDisplayModify1} setEvent={setEvent}/>
+                  <ModifyProject isFav={curProject.isFavorite} setDisplayModify1={setDisplayModify1} setEvent={setEvent} showModal={showModal} setClickedEdit={setClickedEdit}/>
                 </div>}
+
+              {addProject && <div style={{transform : `translate(${coordinates.x+ 50}px, ${coordinates.y}px)`}}
+                className='fixed top-0 left-0 bg-white'>
+                  <AddProject setAddProject={setAddProject} showModal={showModal}/>
+                  
+                </div>}
+              
+              <Modal title="Basic Modal" open={isModalOpen} onOk={handleSubmit} onCancel={handleCancel} okButtonProps={{ disabled: !isFormValid }}>
+                <form onSubmit={(e) => e.preventDefault()}>
+                  <div>
+                    <label>Name</label>
+                    <input
+                      type="text"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      className="border p-1 w-full"
+                      required
+                    />
+                  </div>
+
+                  <div className="mt-4">
+                    <label>Color</label>
+                    <Select
+                      value={selectedColor}
+                      onChange={setSelectedColor}
+                      className='w-full'
+                    >
+                      {colorOptions.map((option) => (
+                        <Select.Option key={option.value} value={option.value}>
+
+                          <div className="flex items-center gap-2">
+                            <RxDotFilled style={{ color: option.value }} />
+                            {option.label}
+                          </div>
+
+                        </Select.Option>
+                      ))}
+                    </Select>
+                  </div>
+
+                  <div className="mt-4">
+                    <label>Workspace</label>
+                    <Select value={workspace} onChange={setWorkspace} className='w-full'>
+                      <Select.Option value="myPro">My Projects</Select.Option>
+                      <Select.Option value="addPro">+ Add Team Workspace</Select.Option>
+                    </Select>
+                  </div>
+
+                  <div className="mt-4 flex items-center gap-2">
+                    <input type="checkbox" id="favorite" onChange={(e) => setAddIsFav(e.target.checked)}/>
+                    <label htmlFor="favorite">Add to Favorites</label>
+                  </div>
+
+                  <div className="flex gap-2 w-full flex-col p-1">
+                    <label className="font-semibold">View</label>
+                    <div className="w-full bg-gray-100 flex justify-between rounded-md">
+                      <div
+                        className={`w-1/3 flex flex-col justify-center items-center p-2 cursor-pointer m-1 ${
+                          newProjectData.viewStyle === "list"
+                            ? "bg-white rounded-lg"
+                            : ""
+                        }`}
+                        onClick={() => {
+                          setNewProjectData((prev) => {
+                            return { ...prev, viewStyle: "list" };
+                          });
+                        }}
+                      >
+                        <CiBoxList size={18} />
+                        <div>List</div>
+                      </div>
+                      <div
+                        className={`w-1/3 flex flex-col justify-center items-center p-2 cursor-pointer m-1 ${
+                          newProjectData.viewStyle === "board"
+                            ? "bg-white rounded-lg"
+                            : ""
+                        }`}
+                        onClick={() => {
+                          setNewProjectData((prev) => {
+                            return { ...prev, viewStyle: "board" };
+                          });
+                        }}
+                      >
+                        <CiViewBoard size={18} />
+                        <div>Board</div>
+                      </div>
+                      <div className="w-1/3 flex flex-col justify-center items-center p-2 cursor-not-allowed">
+                        <IoCalendarOutline size={18} />
+                        <div>Calender</div>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+                              
+              </Modal>
 
         </Splitter.Panel>}
 
-        <Splitter.Panel>
+        <Splitter.Panel className='flex justify-center'>
             <button onClick={() => handleToggle()} hidden={toggleOn} className="toggleSideBar">
                 <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -158,6 +394,16 @@ const HomePage = ({projects, api, refreshProjects}) => {
         />
                 </svg>
             </button>
+
+            {showProjects && selectedProject == null && <div className='w-[60%]'>
+                <MyProjects myProjects={myProjects} setShowProjects={setShowProjects} setSelectedProject={setSelectedProject} setAddProject={setAddProject} setCoordinates={setCoordinates}/>
+              </div>}
+
+            {selectedProject!=null && <div className='w-[60%]'>
+                  <SelectedProjectDetails projects={projects} selectedProject={selectedProject} allTasks={allTasks}/>
+              </div>}
+
+
         </Splitter.Panel>
         
     </Splitter>}

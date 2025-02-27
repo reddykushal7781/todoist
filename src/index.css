@@ -1,3 +1,31 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+.addItem {
+    position: relative;
+  }
+  
+  .icon1 {
+    display: inline;
+    transition: opacity 0.3s ease; /* Smooth transition */
+  }
+
+  .icon2 {
+    display: none;
+    transition: opacity 0.3s ease; /* Smooth transition */
+  }
+  
+  .addItem:hover .icon1 {
+    display: none;
+  }
+  .addItem:hover .icon2 {
+    display: inline;
+  }
+  
+.plusIcon{
+  display: none;
+}
+.MyPro:hover .plusIcon{
+    display: inline;
+}

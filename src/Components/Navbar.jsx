@@ -11,15 +11,10 @@ import { BsFillGridFill } from "react-icons/bs";
 import { PiHash } from "react-icons/pi";
 import { BiDotsHorizontalRounded } from "react-icons/bi";
 
+import { GoPlus } from "react-icons/go";
 
 
-
-
-
-
-
-
-const Navbar = ({ handleToggle, myProjects, myFav }) => {
+const Navbar = ({ handleToggle, myProjects, myFav, setShowProjects, setSelectedProject, setAddProject, setCoordinates }) => {
 
 
   const items = [
@@ -37,7 +32,9 @@ const Navbar = ({ handleToggle, myProjects, myFav }) => {
     {
       key: 'Today',
       label: 'Today',
-      icon: <IoCalendarClearOutline style={{fontSize: '20px'}}/>,
+      icon: <div>
+          <IoCalendarClearOutline style={{fontSize: '20px'}}/>
+        </div>,
       extra: 0
     },
     {
@@ -54,15 +51,40 @@ const Navbar = ({ handleToggle, myProjects, myFav }) => {
   
     {
       key: 'sub1',
+      id: 'MyFav',
       label: 'Favorites',
-      children:myFav
+      children: myFav,
     },
+
+
     {
       key: 'sub2',
-      label: 'My Projects',
-      
-      children:myProjects.slice(1)
+      id: 'MyPro',
+      label: (
+      <div className='MyPro' style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <span>My Projects</span>
+
+        <GoPlus className='plusIcon text-[20px] mr-[10px]' onClick={(e) => {
+          e.stopPropagation();
+          setAddProject(true);
+
+          setCoordinates({
+            x: e.clientX, 
+            y: e.clientY
+          });
+
+          }}/>
+          
+      </div>),
+
+      children: myProjects.slice(1),
+      onTitleClick: () => {
+        setShowProjects(true);
+        setSelectedProject(null);
+      }
     },
+
+
     {
       type: 'divider',
     },
@@ -73,19 +95,19 @@ const Navbar = ({ handleToggle, myProjects, myFav }) => {
 
 
     function f(){
-      // console.log('clicked');
       handleToggle();
     }
-    const onClick = (e) => {
-      // console.log('click ', e);
+    
+    function onClick1(e){
+      if(e.key.length == 16){
+        console.log('selected a project', e.key);
+        setSelectedProject(e.key);
+        setShowProjects(false);
+      }
+
     };
 
     function handleHover(e){
-
-      // if(e.target.className == 'ant-menu-item' || (e.target.className.includes('ant-menu-title-content'))){
-
-      // }
-      
     }
 
   return (
@@ -139,16 +161,17 @@ const Navbar = ({ handleToggle, myProjects, myFav }) => {
       </div>
 
       <Menu
-      onClick={onClick}
-      onMouseOver={(e) => handleHover(e)}
-      style={{
-        width: '100%',
-      }}
-      defaultSelectedKeys={['1']}
-      defaultOpenKeys={['sub1']}
-      mode="inline"
-      items={items}
-    />
+
+        onClick={(e) => onClick1(e)}
+        onMouseOver={(e) => handleHover(e)}
+        style={{
+          width: '100%',
+        }}
+        defaultSelectedKeys={['1', '6MQ9CmX4F7pqWC7W']}
+        defaultOpenKeys={['sub1']}
+        mode="inline"
+        items={items}
+      />
       
     </>
     
