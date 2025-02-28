@@ -7,7 +7,7 @@ import { AiTwotoneDelete } from "react-icons/ai";
 
 
 
-const ModifyProject = ({ isFav, setDisplayModify1, setEvent, showModal, setClickedEdit }) => {
+const ModifyProject = ({ isFav, setDisplayModify1, setEvent, showModal, setClickedEdit}) => {
 
   return (
     <>
@@ -16,8 +16,9 @@ const ModifyProject = ({ isFav, setDisplayModify1, setEvent, showModal, setClick
         
          className="cont w-[300px] shadow-xl rounded-md">
             <button onClick={(e) => {
-                showModal(e);
                 setClickedEdit(true);
+                showModal(e);
+                
                 
                 
             }} className="edit flex hover:bg-gray-300 w-[100%] gap-[10px] h-[30px] items-center pl-[10px]">

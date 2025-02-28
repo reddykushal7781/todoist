@@ -5,9 +5,8 @@ import SingleTaskComponent from './SingleTaskComponent';
 
 
 
-const SelectedProjectDetails = ({projects, selectedProject, allTasks, isEdit, setIsEdit, showModal12, refreshProjects, api, setCurTask}) => {
+const SelectedProjectDetails = ({projects, selectedProject, allTasks, isEdit, setIsEdit, showModal12, refreshProjects, api, setCurTask, updateTasks}) => {
 
-    // console.log(projects, selectedProject);
     const [item, setItem] = useState(null);
     const [curTasks, setCurTasks] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -27,7 +26,39 @@ const SelectedProjectDetails = ({projects, selectedProject, allTasks, isEdit, se
         setItem(data[0]);
         setCurTasks(tasks);
         setLoading(false);
-    }, [selectedProject])
+    }, [selectedProject, allTasks]);
+
+    async function handleDelete(id){
+    
+        console.log('clicked');
+        try {
+            await api.deleteTask(id);
+
+            let update = allTasks.filter((ob) => {
+                return ob.id != id;
+            })
+            updateTasks(update);
+            // refreshProjects();
+        } catch (error) {
+            console.error(error);
+        }
+            
+    }
+
+    async function handleCheck(id){
+            try {
+                await api.closeTask(id);
+
+                let update = allTasks.filter((ob) => {
+                    return ob.id != id;
+                })
+                updateTasks(update);
+
+                // refreshProjects();
+            } catch (error) {
+                console.error(error);
+            } 
+        }
 
   return (
     <>
@@ -51,7 +82,7 @@ const SelectedProjectDetails = ({projects, selectedProject, allTasks, isEdit, se
             </div>
 
             {curTasks && <div className='mt-[20px]'>
-                <SingleTaskComponent curTasks={curTasks} selectedProject={selectedProject} refreshProjects={refreshProjects} api={api} showModal12={showModal12} setIsEdit={setIsEdit} setCurTask={setCurTask}/>
+                <SingleTaskComponent curTasks={curTasks} selectedProject={selectedProject} refreshProjects={refreshProjects} api={api} showModal12={showModal12} setIsEdit={setIsEdit} setCurTask={setCurTask} handleDelete={handleDelete} handleCheck={handleCheck}/>
             </div>}
         </div>}
     </>

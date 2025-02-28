@@ -12,7 +12,7 @@ import { ImBin2 } from "react-icons/im";
 import React, { use, useEffect, useState } from 'react';
 
 
-const SingleTaskComponent = ({curTasks, selectedProject, refreshProjects, api, showModal12, setIsEdit,setCurTask}) => {
+const SingleTaskComponent = ({curTasks, selectedProject, refreshProjects, api, showModal12, setIsEdit,setCurTask, handleDelete, handleCheck}) => {
 
     const [itemList, setItemList] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -41,17 +41,7 @@ const SingleTaskComponent = ({curTasks, selectedProject, refreshProjects, api, s
 
     }
 
-    async function handleDelete(id){
-
-        console.log('clicked');
-        try {
-            await api.deleteTask(id)
-            refreshProjects();
-        } catch (error) {
-            console.error(error);
-        }
-        
-    }
+    
     
     useEffect(() => {
 
@@ -63,16 +53,10 @@ const SingleTaskComponent = ({curTasks, selectedProject, refreshProjects, api, s
     }, [curTasks, selectedProject]);
 
 
-    async function handleCheck(id){
-        try {
-            await api.closeTask(id);
-            refreshProjects();
-            
-        } catch (error) {
-            console.error(error);
-        }
-        
-    }
+    
+
+
+    
 
     
 
@@ -114,7 +98,10 @@ const SingleTaskComponent = ({curTasks, selectedProject, refreshProjects, api, s
                                 <AiOutlineEdit onClick={(e) => {
                                     setIsEdit(true);
                                     setCurTask(ob.id);
-                                    showModal12(e);
+                                    // setTimeout(() => {
+                                        showModal12(e);
+                                    // }, 100)
+                                    
                                     
                                 }}/>
                                 <MdDateRange/>

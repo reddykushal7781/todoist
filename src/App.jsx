@@ -33,6 +33,18 @@ function App() {
     setLoading(false);
   }
 
+  function updateProjects(pro){
+    console.log('In the Home Page')
+    let p = {...projects, results : pro};
+    setProjects(p);
+  }
+
+  function updateTasks(tasks){
+    console.log('In Home page to update tasks');
+    let p = {...allTasks, results: tasks};
+    setAllTasks(p);
+  }
+
 
   useEffect(() => {
     
@@ -44,7 +56,7 @@ function App() {
 
   return (
     <>
-      {!loading && <HomePage projects={projects["results"]} allTasks={allTasks["results"]} api={api} refreshProjects={getData}/>}
+      {!loading && <HomePage projects={projects["results"]} allTasks={allTasks["results"]} api={api} refreshProjects={getData} updateProjects={updateProjects} updateTasks={updateTasks}/>}
     </>
   )
 }
