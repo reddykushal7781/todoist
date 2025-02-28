@@ -5,7 +5,7 @@ import SingleTaskComponent from './SingleTaskComponent';
 
 
 
-const SelectedProjectDetails = ({projects, selectedProject, allTasks}) => {
+const SelectedProjectDetails = ({projects, selectedProject, allTasks, isEdit, setIsEdit, showModal12, refreshProjects, api, setCurTask}) => {
 
     // console.log(projects, selectedProject);
     const [item, setItem] = useState(null);
@@ -21,7 +21,7 @@ const SelectedProjectDetails = ({projects, selectedProject, allTasks}) => {
     }
 
     useEffect(() => {
-        console.log('Shifted to teh project with ID:', selectedProject)
+        console.log('Shifted to the project with ID:', selectedProject)
         let data = filterData();
         let tasks = getTasksOfThisProject();
         setItem(data[0]);
@@ -34,14 +34,24 @@ const SelectedProjectDetails = ({projects, selectedProject, allTasks}) => {
         {!loading && <div className='felx felx-col gap-[10px] mt-[50px] '>
             <h1 className='font-bold text-[30px]'>{item.name}</h1>
 
-            <div className="addItem flex gap-[10px] justtify-center items-center hover:text-red-500">
+            <div onClick={(e) => {
+                    setIsEdit(false)
+                    showModal12(e);
+                    // console.log('clicked');
+                }}
+             className="addItem flex gap-[10px] items-center hover:text-red-500 cursor-pointer">
+                {/* <div > */}
                 <HiOutlinePlus className='icon1'/>
-                <FaCirclePlus className='icon2 text-red-500'/>
-                <span className=''>Add Task</span>
+
+                
+                    <FaCirclePlus className='icon2 text-red-500'/>
+                    <span className=''>Add Task</span>
+                {/* </div> */}
+                
             </div>
 
             {curTasks && <div className='mt-[20px]'>
-                <SingleTaskComponent curTasks={curTasks}/>
+                <SingleTaskComponent curTasks={curTasks} selectedProject={selectedProject} refreshProjects={refreshProjects} api={api} showModal12={showModal12} setIsEdit={setIsEdit} setCurTask={setCurTask}/>
             </div>}
         </div>}
     </>

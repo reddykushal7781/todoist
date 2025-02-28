@@ -1,6 +1,6 @@
 import React, { useState, useEffect, use } from 'react';
 import Sample from '../Components/Navbar';
-import { Splitter } from 'antd';
+import { Button, Splitter } from 'antd';
 import Navbar from '../Components/Navbar';
 import { PiHash } from "react-icons/pi";
 import { BiDotsHorizontalRounded } from "react-icons/bi";
@@ -29,7 +29,7 @@ const HomePage = ({projects, api, refreshProjects, allTasks}) => {
   const [displayModify, setDisplayModify] = useState(false);
   const [addProject, setAddProject] = useState(false);
   // const [openAddProjectModel, setOpenAddProjectModel] = useState()
-  const [curProject, setCurProject] = useState({});
+  const [curProject, setCurProject] = useState({'id':'6MQ9CmX4F7pqWC7W', 'isFavorite': false});
   const [coordinates, setCoordinates] = useState({});
 
   const [event, setEvent] = useState(-1);
@@ -55,8 +55,16 @@ const HomePage = ({projects, api, refreshProjects, allTasks}) => {
 
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isModalOpen1, setIsModalOpen1] = useState(false);
 
   const [clickedEdit, setClickedEdit] = useState(false);
+
+  const [isEdit, setIsEdit] = useState(false);
+
+  const [newTaskValue, setNewTaskValue] = useState({content: '', description: '', project_id: curProject.id});
+
+  const [curTask, setCurTask] = useState(null);
+
 
 
 
@@ -261,6 +269,46 @@ const HomePage = ({projects, api, refreshProjects, allTasks}) => {
     }, [event]);
 
 
+    const showModal12 = (e) => {
+      setIsModalOpen1(true);
+    };
+  
+    const handleOk12 = () => {
+
+      setIsModalOpen1(false);
+    };
+  
+    const handleCancel12 = () => {
+      setIsModalOpen1(false);
+    };
+
+    async function editProject(){
+        await api.updateTask(curTask, newTaskValue)
+        refreshProjects();
+    }
+
+    async function handleClick12(){
+        if(newTaskValue.name == '' || newTaskValue.description == '') return;
+
+        if(isEdit){
+
+          console.log('clicked the submit', curTask);
+
+          editProject();
+        }
+        else{
+          try {
+            await api.addTask(newTaskValue)
+            refreshProjects();
+          } catch (error) {
+            console.error(error)
+          }
+        }
+        
+        
+    }
+
+
   return (
     <>
       {!loading && <Splitter
@@ -271,7 +319,7 @@ const HomePage = ({projects, api, refreshProjects, allTasks}) => {
         >
         {toggleOn && <Splitter.Panel min='15%' max='35%' defaultSize='30%' style={{backgroundColor:'#fcfaf8'}}>
 
-            <Navbar handleToggle={handleToggle} toggleOn={toggleOn} myProjects={myProjects} myFav={myFav} setShowProjects={setShowProjects} setSelectedProject={setSelectedProject} setAddProject={setAddProject} setCoordinates={setCoordinates}/> 
+            <Navbar handleToggle={handleToggle} projects={projects} toggleOn={toggleOn} myProjects={myProjects} myFav={myFav} setShowProjects={setShowProjects} setSelectedProject={setSelectedProject} setAddProject={setAddProject} setCoordinates={setCoordinates} curProject={curProject} isEdit={isEdit} api={api} refreshProjects={refreshProjects} showModal12={showModal12}/> 
 
               {displayModify && 
                 <div style={{transform : `translate(${coordinates.x+ 50}px, ${coordinates.y - 100}px)`}}
@@ -400,8 +448,65 @@ const HomePage = ({projects, api, refreshProjects, allTasks}) => {
               </div>}
 
             {selectedProject!=null && <div className='w-[60%]'>
-                  <SelectedProjectDetails projects={projects} selectedProject={selectedProject} allTasks={allTasks}/>
+                  <SelectedProjectDetails projects={projects} selectedProject={selectedProject} allTasks={allTasks} isEdit={isEdit} setIsEdit={setIsEdit} showModal12={showModal12} refreshProjects={refreshProjects} api={api} setCurTask={setCurTask}/>
               </div>}
+
+
+
+              <Modal open={isModalOpen1} onOk={handleOk12} onCancel={handleCancel12} mask={false} footer={[
+          <Button key="cancel" onClick={handleCancel12} className="bg-gray-200">
+            Cancel
+          </Button>,
+          
+          <Button
+            key="add"
+            onClick={handleClick12}
+            className={`bg-[#dc4d3f] text-white ${
+              newTaskValue.content.length > 0 ? "opacity-100" : "opacity-40"
+            } hover:bg-[#c13225]`}
+          >
+            {isEdit ? "Update Task" : "Add task"}
+          </Button>,
+        ]}>
+        <div className='flex flex-col'>
+          <input type="text" placeholder='Go to market Saturday Morning' className='placeholder-font-bold text-xl outline-none' value={newTaskValue.name} onChange={(e) => {
+            setNewTaskValue((prev) => {
+              return {...prev, content: e.target.value}
+            })
+          }}/>
+          <input type="text" placeholder='Description' className='text-sm outline-none' value={newTaskValue.description} onChange={(e) => {
+            setNewTaskValue((prev) => {
+              return {...prev, description: e.target.value}
+            })}}/>
+
+          <hr />
+
+          <div className='absolute bottom-5'>
+            
+
+          <Select
+              defaultValue={curProject.id}
+              onChange={(e) => {
+                setNewTaskValue((prev) => {
+                  console.log(e);
+                  return { ...prev, projectId: e };
+                });
+              }}
+              style={{
+                width: 120,
+              }}
+              options={projects.map((project) => {
+                return { value: project?.id, label: project?.name };
+              })}
+            />
+          </div>
+
+        </div>
+
+       
+        
+
+      </Modal>
 
 
         </Splitter.Panel>
