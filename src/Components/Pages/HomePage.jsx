@@ -320,6 +320,7 @@ const HomePage = ({
     )
       return;
 
+    setIsModalOpen1(false);
     if (isEdit) {
       editTask();
     } else {

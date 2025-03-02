@@ -80,30 +80,13 @@ const SelectedProjectDetails = ({
     }
   }
 
-  async function addTheTask(newTaskValue){
-    try {
-      setApiCallLoading(true);
-      let res = await addTask(newTaskValue);
-      toast.success("Added the Task Successfully");
-      
-      let result = [...allTasks, res];
-      updateTasks(result);
-      setIsModalOpen1(false);
-    } catch (error) {
-      toast.error('Error occured while Adding the Task');
-    }
-    finally{
-      setApiCallLoading(false);
-    }
-  }
-
   async function handleShift(taskId, task, projectId) {
     if(apiCallLoading) return;
     try {
       setApiCallLoading(true);
-      await handleDelete(taskId);
+      await deleteTask(taskId);
       task.project_id = projectId
-      await addTheTask(task);
+      await addTask(task);
 
       toast.success("Moved the Task Successfully");
       
