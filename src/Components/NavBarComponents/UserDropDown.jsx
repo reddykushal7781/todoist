@@ -2,6 +2,7 @@ import React from 'react';
 import { DownOutlined } from '@ant-design/icons';
 import { Avatar, Dropdown, Space } from 'antd';
 import { UserOutlined } from '@ant-design/icons';
+
 const items = [
   {
     label: (
@@ -27,6 +28,7 @@ const items = [
     key: '3',
   },
 ];
+
 const UserDropDown = () => (
   <Dropdown
     menu={{

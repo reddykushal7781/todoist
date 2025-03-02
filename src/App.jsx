@@ -1,31 +1,29 @@
-import { useEffect, useState } from 'react'
-// import Sample from './Components/Navbar';
-import HomePage from './Pages/HomePage';
-
-import { TodoistApi } from "@doist/todoist-api-typescript"
-
-
-
+import { useEffect, useState } from "react";
+import HomePage from "./Components/Pages/HomePage";
+import { fetchProjects } from "./apiCalls/ProjectAPICalls";
+import { fetchTasks } from "./apiCalls/TasksAPICalls";
+import { ToastContainer, toast } from 'react-toastify';
 
 function App() {
-
-  const api = new TodoistApi("6a04b225eb569f932b42b9b0a808831552319b4e");
-
   const [projects, setProjects] = useState(null);
   const [allTasks, setAllTasks] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [defaultProject, setDefaultProject] = useState(null);
 
-  async function getData(){
+  async function getData() {
     setLoading(true);
-      
+
     let projects = null;
     let allTasks = null;
     try {
-      projects = await api.getProjects()
-      allTasks = await api.getTasks();
-        
+      projects = await fetchProjects();
+      allTasks = await fetchTasks();
+      let defaultProjectName = projects.find((ob) => {
+        return ob.name == "Inbox";
+      });
+      setDefaultProject(() => defaultProjectName.id);
     } catch (error) {
-      console.log(error)
+      console.log(error);
     }
 
     setProjects(projects);
@@ -33,34 +31,37 @@ function App() {
     setLoading(false);
   }
 
-  function updateProjects(pro){
-    console.log('In the Home Page')
-    let p = {...projects, results : pro};
+  function updateProjects(pro) {
+    let p = [...pro];
     setProjects(p);
   }
 
-  function updateTasks(tasks){
-    console.log('In Home page to update tasks');
-    let p = {...allTasks, results: tasks};
+  function updateTasks(tasks) {
+    let p = [...tasks];
     setAllTasks(p);
   }
 
-
   useEffect(() => {
-    
-      getData();
-
-  }, [])
-
-  
+    getData();
+  }, []);
 
   return (
     <>
-      {!loading && <HomePage projects={projects["results"]} allTasks={allTasks["results"]} api={api} refreshProjects={getData} updateProjects={updateProjects} updateTasks={updateTasks}/>}
+      {!loading && (
+        <>
+          <HomePage
+          projects={projects}
+          allTasks={allTasks}
+          updateProjects={updateProjects}
+          updateTasks={updateTasks}
+          defaultProject={defaultProject}
+        />
+        <ToastContainer/>
+        </>
+        
+      )}
     </>
-  )
+  );
 }
 
-// 6a04b225eb569f932b42b9b0a808831552319b4e
-
-export default App
+export default App;
