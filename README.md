@@ -33,7 +33,7 @@ A fully functional **Todoist Clone** built with **React**, **Tailwind CSS**, and
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/your-username/todoist-clone.git
+   git clone https://gitlab.com/reddykushal7781/todoist.git
    cd todoist-clone
    ```
 
@@ -41,17 +41,13 @@ A fully functional **Todoist Clone** built with **React**, **Tailwind CSS**, and
 
    ```bash
    npm install
-   # or
-   yarn install
-   ```
+
 
 3. Start the development server:
 
    ```bash
    npm run dev
-   # or
-   yarn dev
-   ```
+
 
 ## 📜 Scripts
 
