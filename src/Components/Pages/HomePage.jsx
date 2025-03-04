@@ -21,14 +21,27 @@ import { addTask, updateTask } from "../../apiCalls/TasksAPICalls.jsx";
 import { toast } from "react-toastify";
 import { colorOptions } from "../../assets/ColorOptionsForCreatinfNewProject.jsx";
 import { VscSplitHorizontal } from "react-icons/vsc";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  setAddToFavorites,
+  setRemoveFromFavorites,
+  setAddNewProject,
+  setDeleteProject,
+  setEditProject,
+  setAddTask,
+  setEditTask,
+} from "../../Redux/actions.js";
 
 const HomePage = ({
-  projects,
-  updateProjects,
-  allTasks,
-  updateTasks,
+  // updateProjects,
+  // allTasks,
+  // updateTasks,
   defaultProject,
 }) => {
+  const projects = useSelector((state) => state.data.projects);
+  const allTasks = useSelector((state) => state.data.tasks);
+  // const loading = useSelector((state) => state.loading);
+
   const [myProjects, setMyProjects] = useState([]);
   const [myFav, setMyFav] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -66,6 +79,8 @@ const HomePage = ({
   const [curTask, setCurTask] = useState(null);
   const [selectedProjectForAddingTask, setSelectedProjectForAddingTask] =
     useState(selectedProject);
+
+  const dispatch = useDispatch();
 
   useEffect(() => {
     const handleOutsideClick = (e) => {
@@ -172,13 +187,8 @@ const HomePage = ({
           await updateProject(id, { is_favorite: "false" });
 
           toast.success("Removed from Favorites Successfully");
-          let updated = projects.map((ob) => {
-            if (ob.id == curProject.id) {
-              ob.is_favorite = false;
-            }
-            return ob;
-          });
-          updateProjects(updated);
+
+          dispatch(setRemoveFromFavorites(id));
         } catch (error) {
           toast.error(
             "Error occured while Removing the project from Favorites"
@@ -190,13 +200,7 @@ const HomePage = ({
 
           toast.success("Added to Favorites Successfully");
 
-          let updated = projects.map((ob) => {
-            if (ob.id == curProject.id) {
-              ob.is_favorite = true;
-            }
-            return ob;
-          });
-          updateProjects(updated);
+          dispatch(setAddToFavorites(id));
         } catch (error) {
           toast.error("Error occured while Adding project to the Favorites");
         }
@@ -206,22 +210,14 @@ const HomePage = ({
 
           toast.success("Deleted the project Successfully");
 
-          let updated = projects
-            .map((ob) => {
-              if (ob.id == curProject.id) {
-                return null;
-              }
-              return ob;
-            })
-            .filter(Boolean);
-          updateProjects(updated);
+          dispatch(setDeleteProject(id));
         } catch (error) {
           toast.error("Error occured while deleting the project");
         }
       } else if (event == 5 && isFormValid) {
         try {
           setApiCallLoading(true);
-          await updateProject(id, {
+          let res = await updateProject(id, {
             name: name,
             is_favorite: addIsFav ? "true" : "false",
             color: selectedColor,
@@ -229,16 +225,7 @@ const HomePage = ({
 
           toast.success("Edited the Project Successfully");
 
-          let updated = projects.map((ob) => {
-            if (ob.id == curProject.id) {
-              ob.name = name;
-              ob.is_favorite = addIsFav;
-              ob.color = selectedColor;
-            }
-            return ob;
-          });
-
-          updateProjects(updated);
+          dispatch(setEditProject(res));
         } catch (error) {
           toast.error("Error occured while Updating the project details");
         } finally {
@@ -256,10 +243,9 @@ const HomePage = ({
           color: selectedColor,
         });
 
-        toast.success("Added the project Successfully");
+        dispatch(setAddNewProject(res));
 
-        let update = [...projects, res];
-        updateProjects(update);
+        toast.success("Added the project Successfully");
       } catch (error) {
         toast.error("Error occured while Creating the project");
       } finally {
@@ -295,13 +281,7 @@ const HomePage = ({
 
       toast.success("Updated the Task Successfully");
 
-      let update = allTasks.map((ob) => {
-        if (ob.id == curTask) {
-          return res;
-        }
-        return ob;
-      });
-      updateTasks(update);
+      dispatch(setEditTask(res));
     } catch (error) {
       toast.error("Error occured while Updating Task");
     } finally {
@@ -330,8 +310,7 @@ const HomePage = ({
 
         toast.success("Added the Task Successfully");
 
-        let result = [...allTasks, res];
-        updateTasks(result);
+        dispatch(setAddTask(res));
         setIsModalOpen1(false);
       } catch (error) {
         toast.error("Error occured while Adding the Task");
@@ -343,7 +322,7 @@ const HomePage = ({
     setNewTaskValue(() => ({
       content: "",
       description: "",
-      project_id: selectedProjectForAddingTask,
+      project_id: selectedProject,
     }));
   }
 
@@ -554,6 +533,7 @@ const HomePage = ({
                   </div>
                 </form>
               </Modal>
+
             </Splitter.Panel>
           )}
 
@@ -579,7 +559,12 @@ const HomePage = ({
             )}
 
             {selectedProject != null && (
-              <div className="w-[60%]">
+              <div 
+                style={{
+                  maxWidth: '70vw',
+                  width: 'clamp(300px, 60%, 700px)'
+                }}
+                className="">
                 <SelectedProjectDetails
                   projects={projects}
                   selectedProject={selectedProject}
@@ -587,7 +572,7 @@ const HomePage = ({
                   setIsEdit={setIsEdit}
                   showModal12={showModal12}
                   setCurTask={setCurTask}
-                  updateTasks={updateTasks}
+                  // updateTasks={updateTasks}
                   newTaskValue={newTaskValue}
                   setNewTaskValue={setNewTaskValue}
                   setApiCallLoading={setApiCallLoading}
@@ -651,12 +636,12 @@ const HomePage = ({
                 <hr />
                 <div className="absolute bottom-5">
                   <Select
-                    defaultValue={newTaskValue.project_id}
+                    value={selectedProject}
                     onChange={(e) => {
                       setNewTaskValue((prev) => {
                         return { ...prev, project_id: e };
                       });
-                      setSelectedProjectForAddingTask(() => e);
+                      // setSelectedProjectForAddingTask(() => e);
                     }}
                     style={{
                       width: 120,
@@ -668,6 +653,7 @@ const HomePage = ({
                 </div>
               </div>
             </Modal>
+
           </Splitter.Panel>
         </Splitter>
       )}

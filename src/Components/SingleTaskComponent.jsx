@@ -17,8 +17,7 @@ const SingleTaskComponent = ({
   handleDelete,
   handleCheck,
   handleShift,
-  newTaskValue,
-  setNewTaskValue
+  setNewTaskValue,
 }) => {
   const [itemList, setItemList] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -37,14 +36,15 @@ const SingleTaskComponent = ({
           {curTasks?.map((ob, index) => {
             return (
               <div
-                className="itemCont flex group items-center w-[700px] h-[70px] hover:bg-gray-300 rounded-md px-[10px] relative"
+                
+                className="itemCont flex group items-center h-[70px] hover:bg-gray-300 rounded-md max-md:px-[10px] relative"
                 key={index}
               >
                 <div>
                   <PiDotsSixVerticalBold className="opacity-0 group-hover:opacity-100" />
                 </div>
 
-                <div className="c1 flex gap-[10px] ml-[20px] flex-1 justify-start">
+                <div className="c1 flex gap-[10px] max-md:ml-[20px] flex-1 justify-start">
                   <Checkbox
                     onChange={(e) => {
                       if (e.target.checked) {
@@ -53,8 +53,13 @@ const SingleTaskComponent = ({
                     }}
                   />
 
-                  <div className="flex flex-col">
-                    <div className="h-[20px] flex justify-center items-center">
+                  <div
+                    style={{
+                      width: 'clamp(200px, 80%, 400px)'
+                    }} 
+                    className="flex flex-col">
+                    <div
+                      className="h-[20px] flex items-center">
                       {itemList[index]?.ans}
                       {itemList[index]?.url != "" ? (
                         <a
@@ -76,41 +81,48 @@ const SingleTaskComponent = ({
                 </div>
 
                 <div className="c2 hidden group-hover:flex group-focus-within:flex gap-[10px] items-center w-[100px] justify-end">
-                  <div><AiOutlineEdit
-                    onClick={(e) => {
-                      setIsEdit(true);
-                      setCurTask(ob.id);
-                      setNewTaskValue({
-                        content: ob.content,
-                        description: ob.description,
-                        project_id: ob.project_id,
-                      })
-                      showModal12(e);
-                    }}
-                  /></div>
-                  <div><MdDateRange /></div>
-                  <div><Select
-                    defaultValue={newTaskValue.project_id}
-                    onChange={(e) => {
-                      setNewTaskValue((prev) => {
-                        return { ...prev, project_id: e };
-                      });
-                      handleShift(ob.id, ob, e)
-                    }}
-                    style={{
-                      width: 120,
-                    }}
-                    options={projects.map((project) => {
-                      return { value: project?.id, label: project?.name };
-                    })}
-                    onMouseEnter={(e) => e.stopPropagation()}
-                  /></div>
-                  <div><ImBin2
-                    onClick={() => {
-                      handleDelete(ob.id);
-                    }}
-                  /></div>
-                  
+                  <div>
+                    <AiOutlineEdit
+                      onClick={(e) => {
+                        setIsEdit(true);
+                        setCurTask(ob.id);
+                        setNewTaskValue({
+                          content: ob.content,
+                          description: ob.description,
+                          project_id: ob.project_id,
+                        });
+                        showModal12(e);
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <MdDateRange />
+                  </div>
+                  <div>
+                    <Select
+                      value={selectedProject}
+                      onChange={(e) => {
+                        setNewTaskValue((prev) => {
+                          return { ...prev, project_id: e };
+                        });
+                        handleShift(ob.id, ob, e);
+                      }}
+                      style={{
+                        width: 120,
+                      }}
+                      options={projects.map((project) => {
+                        return { value: project?.id, label: project?.name };
+                      })}
+                      onMouseEnter={(e) => e.stopPropagation()}
+                    />
+                  </div>
+                  <div>
+                    <ImBin2
+                      onClick={() => {
+                        handleDelete(ob.id);
+                      }}
+                    />
+                  </div>
                 </div>
               </div>
             );

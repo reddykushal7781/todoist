@@ -5,23 +5,27 @@ import SingleTaskComponent from "./SingleTaskComponent";
 import { toast } from "react-toastify";
 
 import { deleteTask, closeTask, addTask } from "../apiCalls/TasksAPICalls";
+import { setDeleteTask, setCloseTask, setAddTask } from "../Redux/actions";
+import { useDispatch, useSelector } from "react-redux";
 
 const SelectedProjectDetails = ({
-  projects,
   selectedProject,
-  allTasks,
   setIsEdit,
   showModal12,
   setCurTask,
-  updateTasks,
   newTaskValue,
   setNewTaskValue,
   apiCallLoading,
-  setApiCallLoading
+  setApiCallLoading,
 }) => {
+  let projects = useSelector((state) => state.data.projects);
+  let allTasks = useSelector((state) => state.data.tasks);
+
   const [item, setItem] = useState(null);
   const [curTasks, setCurTasks] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  const dispatch = useDispatch();
 
   function getTasksOfThisProject() {
     return allTasks.filter((ob) => ob.project_id == selectedProject);
@@ -40,60 +44,51 @@ const SelectedProjectDetails = ({
   }, [selectedProject, allTasks]);
 
   async function handleDelete(id) {
-    if(apiCallLoading) return;
+    if (apiCallLoading) return;
     try {
       setApiCallLoading(true);
       await deleteTask(id);
 
       toast.success("Deleted the Task Successfully");
 
-      let update = allTasks.filter((ob) => {
-        return ob.id != id;
-      });
-
-      updateTasks(update);
+      dispatch(setDeleteTask(id));
     } catch (error) {
       toast.error("Error occured while Deleting the Task");
-    }
-    finally{
+    } finally {
       setApiCallLoading(false);
     }
   }
 
   async function handleCheck(id) {
-    if(apiCallLoading) return;
+    if (apiCallLoading) return;
     try {
       setApiCallLoading(true);
       await closeTask(id);
 
       toast.success("Closed the Task Successfully");
 
-      let update = allTasks.filter((ob) => {
-        return ob.id != id;
-      });
-      updateTasks(update);
+      dispatch(setCloseTask(id));
     } catch (error) {
-      toast.error('Error occured while Closing the Task');
-    }
-    finally{
+      toast.error("Error occured while Closing the Task");
+    } finally {
       setApiCallLoading(false);
     }
   }
 
   async function handleShift(taskId, task, projectId) {
-    if(apiCallLoading) return;
+    if (apiCallLoading) return;
     try {
       setApiCallLoading(true);
       await deleteTask(taskId);
-      task.project_id = projectId
-      await addTask(task);
+      dispatch(setDeleteTask(taskId));
+
+      let res = await addTask({ ...task, project_id: projectId });
+      dispatch(setAddTask(res));
 
       toast.success("Moved the Task Successfully");
-      
     } catch (error) {
-      toast.error('Error occured while Moving the Task');
-    }
-    finally{
+      toast.error("Error occured while Moving the Task");
+    } finally {
       setApiCallLoading(false);
     }
   }
@@ -119,6 +114,7 @@ const SelectedProjectDetails = ({
           {curTasks && (
             <div className="mt-[20px]">
               <SingleTaskComponent
+                 
                 projects={projects}
                 curTasks={curTasks}
                 selectedProject={selectedProject}

@@ -10,8 +10,6 @@ import { GoPlus } from "react-icons/go";
 import { IoMdNotificationsOutline } from "react-icons/io";
 import { VscSplitHorizontal } from "react-icons/vsc";
 
-
-
 const Navbar = ({
   handleToggle,
   myProjects,

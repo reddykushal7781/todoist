@@ -7,7 +7,7 @@ const ActiveProjects = ({
   setSelectedProject,
 }) => {
   function onClick1(e) {
-    if (e.key.length == 16) {
+    if (e.key.length == 10) {
       setSelectedProject(e.key);
       setShowProjects(false);
     }

@@ -34,7 +34,6 @@ const MyProjects = ({
             setActiveProjects={setActiveProjects}
             setArchivedProjects={setArchivedProjects}
           />
-
           <GoPlus
             className="cursor-pointer text-[20px] mr-[10px]"
             onClick={(e) => {

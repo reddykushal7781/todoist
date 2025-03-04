@@ -2,22 +2,24 @@ import { useEffect, useState } from "react";
 import HomePage from "./Components/Pages/HomePage";
 import { fetchProjects } from "./apiCalls/ProjectAPICalls";
 import { fetchTasks } from "./apiCalls/TasksAPICalls";
-import { ToastContainer, toast } from 'react-toastify';
+import { ToastContainer } from "react-toastify";
+import { setProjects, setTasks, setLoading } from "./Redux/actions";
+import { useDispatch, useSelector } from "react-redux";
 
 function App() {
-  const [projects, setProjects] = useState(null);
-  const [allTasks, setAllTasks] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const loading = useSelector((state) => state.data.loading);
+  const dispatch = useDispatch();
+
   const [defaultProject, setDefaultProject] = useState(null);
 
   async function getData() {
-    setLoading(true);
-
-    let projects = null;
-    let allTasks = null;
     try {
-      projects = await fetchProjects();
-      allTasks = await fetchTasks();
+      let projects = await fetchProjects();
+      let allTasks = await fetchTasks();
+      dispatch(setProjects(projects));
+      dispatch(setTasks(allTasks));
+      dispatch(setLoading());
+
       let defaultProjectName = projects.find((ob) => {
         return ob.name == "Inbox";
       });
@@ -25,20 +27,7 @@ function App() {
     } catch (error) {
       console.log(error);
     }
-
-    setProjects(projects);
-    setAllTasks(allTasks);
-    setLoading(false);
-  }
-
-  function updateProjects(pro) {
-    let p = [...pro];
-    setProjects(p);
-  }
-
-  function updateTasks(tasks) {
-    let p = [...tasks];
-    setAllTasks(p);
+    dispatch(setLoading());
   }
 
   useEffect(() => {
@@ -49,16 +38,9 @@ function App() {
     <>
       {!loading && (
         <>
-          <HomePage
-          projects={projects}
-          allTasks={allTasks}
-          updateProjects={updateProjects}
-          updateTasks={updateTasks}
-          defaultProject={defaultProject}
-        />
-        <ToastContainer/>
+          <HomePage defaultProject={defaultProject} />
+          <ToastContainer />
         </>
-        
       )}
     </>
   );
