@@ -37,14 +37,14 @@ const SingleTaskComponent = ({
             return (
               <div
                 
-                className="itemCont flex group items-center h-[70px] hover:bg-gray-300 rounded-md max-md:px-[10px] relative"
+                className="itemCont flex group items-center h-[70px] hover:bg-gray-300 rounded-md md:px-[10px] relative"
                 key={index}
               >
                 <div>
                   <PiDotsSixVerticalBold className="opacity-0 group-hover:opacity-100" />
                 </div>
 
-                <div className="c1 flex gap-[10px] max-md:ml-[20px] flex-1 justify-start">
+                <div className="c1 flex gap-[10px] md:ml-[20px] flex-1 justify-start">
                   <Checkbox
                     onChange={(e) => {
                       if (e.target.checked) {
