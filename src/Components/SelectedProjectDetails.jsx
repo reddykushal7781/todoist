@@ -3,9 +3,7 @@ import { HiOutlinePlus } from "react-icons/hi2";
 import { FaCirclePlus } from "react-icons/fa6";
 import SingleTaskComponent from "./SingleTaskComponent";
 import { toast } from "react-toastify";
-
-import { deleteTask, closeTask, addTask } from "../apiCalls/TasksAPICalls";
-import { setDeleteTask, setCloseTask, setAddTask } from "../Redux/actions";
+import { setDeleteTask, setCloseTask, setAddTask } from "../redux/actionsFile";
 import { useDispatch, useSelector } from "react-redux";
 
 const SelectedProjectDetails = ({
@@ -47,11 +45,9 @@ const SelectedProjectDetails = ({
     if (apiCallLoading) return;
     try {
       setApiCallLoading(true);
-      await deleteTask(id);
+      await dispatch(setDeleteTask(id));
 
       toast.success("Deleted the Task Successfully");
-
-      dispatch(setDeleteTask(id));
     } catch (error) {
       toast.error("Error occured while Deleting the Task");
     } finally {
@@ -63,11 +59,10 @@ const SelectedProjectDetails = ({
     if (apiCallLoading) return;
     try {
       setApiCallLoading(true);
-      await closeTask(id);
+      await dispatch(setCloseTask(id));
 
       toast.success("Closed the Task Successfully");
 
-      dispatch(setCloseTask(id));
     } catch (error) {
       toast.error("Error occured while Closing the Task");
     } finally {
@@ -79,11 +74,9 @@ const SelectedProjectDetails = ({
     if (apiCallLoading) return;
     try {
       setApiCallLoading(true);
-      await deleteTask(taskId);
-      dispatch(setDeleteTask(taskId));
+      await dispatch(setDeleteTask(taskId));
 
-      let res = await addTask({ ...task, project_id: projectId });
-      dispatch(setAddTask(res));
+      let res = await dispatch(setAddTask({ ...task, project_id: projectId }));
 
       toast.success("Moved the Task Successfully");
     } catch (error) {

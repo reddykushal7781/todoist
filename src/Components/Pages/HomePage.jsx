@@ -10,14 +10,6 @@ import AddProject from "../NavBarComponents/AddProject";
 import { RxDotFilled } from "react-icons/rx";
 import { CiBoxList, CiViewBoard } from "react-icons/ci";
 import { IoCalendarOutline } from "react-icons/io5";
-
-import {
-  addAProject,
-  updateProject,
-  deleteProject,
-} from "../../apiCalls/ProjectAPICalls.jsx";
-import { addTask, updateTask } from "../../apiCalls/TasksAPICalls.jsx";
-
 import { toast } from "react-toastify";
 import { colorOptions } from "../../assets/ColorOptionsForCreatinfNewProject.jsx";
 import { VscSplitHorizontal } from "react-icons/vsc";
@@ -30,17 +22,13 @@ import {
   setEditProject,
   setAddTask,
   setEditTask,
-} from "../../Redux/actions.js";
+} from "../../redux/actionsFile.js";
 
 const HomePage = ({
-  // updateProjects,
-  // allTasks,
-  // updateTasks,
   defaultProject,
 }) => {
   const projects = useSelector((state) => state.data.projects);
   const allTasks = useSelector((state) => state.data.tasks);
-  // const loading = useSelector((state) => state.loading);
 
   const [myProjects, setMyProjects] = useState([]);
   const [myFav, setMyFav] = useState([]);
@@ -74,7 +62,7 @@ const HomePage = ({
   const [newTaskValue, setNewTaskValue] = useState({
     content: "",
     description: "",
-    project_id: selectedProject,
+    project_id: defaultProject,
   });
   const [curTask, setCurTask] = useState(null);
   const [selectedProjectForAddingTask, setSelectedProjectForAddingTask] =
@@ -184,11 +172,13 @@ const HomePage = ({
     if (id) {
       if (event == 1) {
         try {
-          await updateProject(id, { is_favorite: "false" });
+          await dispatch(setRemoveFromFavorites({
+            projectId: id, 
+            newValue: { is_favorite: "false" }
+          }));
 
           toast.success("Removed from Favorites Successfully");
 
-          dispatch(setRemoveFromFavorites(id));
         } catch (error) {
           toast.error(
             "Error occured while Removing the project from Favorites"
@@ -196,36 +186,41 @@ const HomePage = ({
         }
       } else if (event == 2) {
         try {
-          await updateProject(id, { is_favorite: "true" });
+          await dispatch(setAddToFavorites({
+            projectId: id, 
+            newValue: { is_favorite: "true" }
+          }));
 
           toast.success("Added to Favorites Successfully");
 
-          dispatch(setAddToFavorites(id));
         } catch (error) {
           toast.error("Error occured while Adding project to the Favorites");
         }
       } else if (event == 3) {
         try {
-          await deleteProject(id);
+          await dispatch(setDeleteProject(id));
 
           toast.success("Deleted the project Successfully");
 
-          dispatch(setDeleteProject(id));
         } catch (error) {
           toast.error("Error occured while deleting the project");
         }
       } else if (event == 5 && isFormValid) {
         try {
           setApiCallLoading(true);
-          let res = await updateProject(id, {
-            name: name,
-            is_favorite: addIsFav ? "true" : "false",
-            color: selectedColor,
-          });
+          console.log(id, name, addIsFav, selectedColor);
+          let res = await dispatch(setEditProject({
+            projectId: id,
+            newValue: {
+              name: name,
+              is_favorite: addIsFav ? "true" : "false",
+              color: selectedColor
+            }
+            ,
+          }));
 
           toast.success("Edited the Project Successfully");
 
-          dispatch(setEditProject(res));
         } catch (error) {
           toast.error("Error occured while Updating the project details");
         } finally {
@@ -237,13 +232,11 @@ const HomePage = ({
     if (event == 4) {
       try {
         setApiCallLoading(true);
-        let res = await addAProject({
+        await dispatch(setAddNewProject({
           name: name,
           is_favorite: addIsFav ? "true" : "false",
           color: selectedColor,
-        });
-
-        dispatch(setAddNewProject(res));
+        }));
 
         toast.success("Added the project Successfully");
       } catch (error) {
@@ -277,11 +270,13 @@ const HomePage = ({
   async function editTask() {
     try {
       setApiCallLoading(true);
-      let res = await updateTask(curTask, newTaskValue);
+      await dispatch(setEditTask({
+        taskId: curTask, 
+        newValue: newTaskValue,
+      }));
 
       toast.success("Updated the Task Successfully");
 
-      dispatch(setEditTask(res));
     } catch (error) {
       toast.error("Error occured while Updating Task");
     } finally {
@@ -294,7 +289,7 @@ const HomePage = ({
 
   async function handleClick12() {
     if (
-      newTaskValue.name == "" ||
+      newTaskValue.content == "" ||
       newTaskValue.description == "" ||
       apiCallLoading
     )
@@ -306,11 +301,10 @@ const HomePage = ({
     } else {
       try {
         setApiCallLoading(true);
-        let res = await addTask(newTaskValue);
+        await dispatch(setAddTask(newTaskValue));
 
         toast.success("Added the Task Successfully");
 
-        dispatch(setAddTask(res));
         setIsModalOpen1(false);
       } catch (error) {
         toast.error("Error occured while Adding the Task");
@@ -348,7 +342,7 @@ const HomePage = ({
           return {
             content: editCurTask.content,
             description: editCurTask.description,
-            project_id: selectedProjectForAddingTask,
+            project_id: selectedProject,
           };
         });
       }
@@ -390,6 +384,7 @@ const HomePage = ({
                   setSelectedProjectForAddingTask
                 }
                 setClickedEdit={setClickedEdit}
+                setNewTaskValue={setNewTaskValue}
               />
 
               {displayModify && (
@@ -572,7 +567,6 @@ const HomePage = ({
                   setIsEdit={setIsEdit}
                   showModal12={showModal12}
                   setCurTask={setCurTask}
-                  // updateTasks={updateTasks}
                   newTaskValue={newTaskValue}
                   setNewTaskValue={setNewTaskValue}
                   setApiCallLoading={setApiCallLoading}

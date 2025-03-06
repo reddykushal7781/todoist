@@ -21,6 +21,7 @@ const Navbar = ({
   showModal12,
   setSelectedProjectForAddingTask,
   setClickedEdit,
+  setNewTaskValue
 }) => {
   const items = [
     {
@@ -111,6 +112,11 @@ const Navbar = ({
     } else if (e.key.length == 10) {
       setSelectedProject(() => e.key);
       setSelectedProjectForAddingTask(() => e.key);
+      setNewTaskValue(() => ({
+        content: "",
+        description: "",
+        project_id: e.key,
+      }))
       setShowProjects(false);
     }
   }

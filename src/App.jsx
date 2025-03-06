@@ -1,42 +1,37 @@
 import { useEffect, useState } from "react";
 import HomePage from "./Components/Pages/HomePage";
-import { fetchProjects } from "./apiCalls/ProjectAPICalls";
-import { fetchTasks } from "./apiCalls/TasksAPICalls";
 import { ToastContainer } from "react-toastify";
-import { setProjects, setTasks, setLoading } from "./Redux/actions";
 import { useDispatch, useSelector } from "react-redux";
+import { fetchProjects, fetchTasks } from './redux/actionsFile'
 
 function App() {
-  const loading = useSelector((state) => state.data.loading);
   const dispatch = useDispatch();
 
   const [defaultProject, setDefaultProject] = useState(null);
+  const data = useSelector((state) => state.data);
 
   async function getData() {
+    console.log('At the starting point');
     try {
-      let projects = await fetchProjects();
-      let allTasks = await fetchTasks();
-      dispatch(setProjects(projects));
-      dispatch(setTasks(allTasks));
-      dispatch(setLoading());
-
-      let defaultProjectName = projects.find((ob) => {
+      let projectsRes = await dispatch(fetchProjects());
+      await dispatch(fetchTasks());
+      
+      let inboxProject = projectsRes.payload.find((ob) => {
         return ob.name == "Inbox";
       });
-      setDefaultProject(() => defaultProjectName.id);
+      if(inboxProject) setDefaultProject(() => inboxProject.id);
     } catch (error) {
       console.log(error);
     }
-    dispatch(setLoading());
   }
 
   useEffect(() => {
     getData();
-  }, []);
+  }, [dispatch]);
 
   return (
     <>
-      {!loading && (
+      {!data.loading && (
         <>
           <HomePage defaultProject={defaultProject} />
           <ToastContainer />
